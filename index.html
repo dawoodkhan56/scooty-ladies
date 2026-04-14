@@ -1,0 +1,303 @@
+Here is a complete, production-ready single-file e-commerce website for "ScootyLadies", a Pakistani scooter dealership, built with HTML, TailwindCSS, and Vanilla JavaScript.
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ScootyPro | Ride in Style, Ride with Ladies Power</title>
+  <!-- TailwindCSS + Font Awesome + Google Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700;800&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, h4, .font-heading { font-family: 'Rajdhani', sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+    
+    /* custom keyframes & critical overrides */
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(35px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeInLeft { from{opacity:0;transform:translateX(-30px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+    @keyframes bounceSlow { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    @keyframes scaleIn { from{opacity:0;transform:scale(0.92)} to{opacity:1;transform:scale(1)} }
+    @keyframes toastSlide { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    
+    .hero-a1 { animation: fadeInUp 1s cubic-bezier(0.16,1,0.3,1) 0.1s both; }
+    .hero-a2 { animation: fadeInUp 1s cubic-bezier(0.16,1,0.3,1) 0.25s both; }
+    .hero-a3 { animation: fadeInUp 1s cubic-bezier(0.16,1,0.3,1) 0.4s both; }
+    .hero-a4 { animation: fadeInUp 1s cubic-bezier(0.16,1,0.3,1) 0.55s both; }
+    .hero-a5 { animation: fadeInUp 1s cubic-bezier(0.16,1,0.3,1) 0.7s both; }
+    
+    .fade-up { opacity:0; transform:translateY(40px); transition:opacity 0.75s ease, transform 0.75s ease; }
+    .fade-up.visible { opacity:1; transform:translateY(0); }
+    
+    /* product & gallery image CONTAIN (no crop) */
+    .product-img-wrap { position:relative; height:230px; overflow:hidden; background:linear-gradient(145deg,#eef2ff 0%,#ffffff 50%,#f0f9ff 100%); }
+    .product-img { width:100%; height:100%; object-fit:contain; object-position:center; padding:14px; transition:transform 0.55s cubic-bezier(0.25,0.46,0.45,0.94); }
+    .product-card:hover .product-img { transform:scale(1.1); }
+    .quick-view-btn { position:absolute; bottom:-50px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,0.9); color:#fff; padding:8px 20px; border-radius:50px; font-size:0.8rem; font-weight:600; transition:bottom 0.35s ease; cursor:pointer; border:none; white-space:nowrap; z-index:10; }
+    .product-card:hover .quick-view-btn { bottom:12px; }
+    
+    .gallery-item { overflow:hidden; border-radius:1.25rem; position:relative; cursor:pointer; background:#1a2035; }
+    .gallery-item img { width:100%; height:100%; object-fit:contain; padding:16px; transition:transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94); }
+    .gallery-item:hover img { transform:scale(1.06); }
+    .gallery-overlay { position:absolute; inset:0; background:linear-gradient(to top, rgba(29,78,216,0.85) 0%, rgba(15,23,42,0.2) 100%); display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:1.5rem; opacity:0; transition:opacity 0.4s ease; border-radius:1.25rem; }
+    .gallery-item:hover .gallery-overlay { opacity:1; }
+    
+    .product-card { background:#fff; border-radius:1.25rem; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,0.06); border:1px solid rgba(0,0,0,0.05); transition:transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94), box-shadow 0.35s ease; cursor:pointer; display:flex; flex-direction:column; height:100%; }
+    .product-card:hover { transform:translateY(-10px); box-shadow:0 32px 64px rgba(29,78,216,0.22); border-color:rgba(29,78,216,0.15); }
+    
+    .cart-sidebar { position:fixed; top:0; right:0; height:100%; width:440px; max-width:96vw; background:#fff; z-index:500; transform:translateX(110%); transition:transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94); box-shadow:-12px 0 50px rgba(0,0,0,0.15); display:flex; flex-direction:column; }
+    .cart-sidebar.open { transform:translateX(0); }
+    .cart-overlay { position:fixed; inset:0; background:rgba(15,23,42,0.6); z-index:499; opacity:0; pointer-events:none; transition:opacity 0.4s ease; backdrop-filter:blur(2px); }
+    .cart-overlay.open { opacity:1; pointer-events:all; }
+    
+    .modal-overlay { position:fixed; inset:0; background:rgba(15,23,42,0.75); z-index:600; display:flex; align-items:center; justify-content:center; padding:1rem; opacity:0; pointer-events:none; transition:opacity 0.3s ease; backdrop-filter:blur(4px); }
+    .modal-overlay.open { opacity:1; pointer-events:all; }
+    .modal-box { background:#fff; border-radius:1.5rem; max-width:920px; width:100%; max-height:92vh; overflow-y:auto; animation:scaleIn 0.3s ease both; }
+    
+    .faq-body { max-height:0; overflow:hidden; transition:max-height 0.45s ease; }
+    .faq-item.open .faq-body { max-height:200px; }
+    .faq-chevron { transition:transform 0.35s ease; display:inline-block; }
+    .faq-item.open .faq-chevron { transform:rotate(180deg); }
+    
+    .toast { position:fixed; bottom:2rem; right:2rem; background:#0F172A; color:#fff; padding:1rem 1.5rem; border-radius:1rem; font-size:0.9rem; font-weight:600; z-index:9999; display:flex; align-items:center; gap:0.6rem; box-shadow:0 12px 40px rgba(0,0,0,0.25); animation:toastSlide 0.4s ease both; border-left:4px solid #1D4ED8; }
+    
+    .nav-link { position:relative; color:#374151; font-weight:600; font-size:0.875rem; transition:color 0.2s; }
+    .nav-link::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:2px; background:#1D4ED8; border-radius:2px; transition:width 0.3s ease; }
+    .nav-link:hover::after { width:100%; }
+    .nav-link:hover { color:#1D4ED8; }
+    
+    .filter-pill { cursor:pointer; border-radius:9999px; padding:8px 22px; font-size:0.875rem; font-weight:700; border:2px solid #1D4ED8; transition:all 0.25s ease; background:#fff; color:#1D4ED8; }
+    .filter-pill.active { background:#1D4ED8; color:#fff; box-shadow:0 6px 16px rgba(29,78,216,0.35); }
+    .filter-pill:not(.active):hover { background:#eff6ff; transform:translateY(-2px); }
+    
+    .qty-btn { width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; border:2px solid #1D4ED8; color:#1D4ED8; border-radius:8px; cursor:pointer; font-size:1rem; background:#fff; transition:all 0.2s; }
+    .qty-btn:hover { background:#1D4ED8; color:#fff; }
+    
+    .marquee-track { display:flex; width:max-content; animation:marquee 30s linear infinite; }
+    .marquee-track:hover { animation-play-state:paused; }
+    
+    .header-scrolled { box-shadow:0 8px 20px rgba(0,0,0,0.08); background:#ffffffdd; backdrop-filter:blur(12px); border-bottom:1px solid rgba(0,0,0,0.05); }
+    
+    @media(max-width:1023px) { #productsGrid { grid-template-columns:repeat(2,1fr) !important; } }
+    @media(max-width:639px) { #productsGrid { grid-template-columns:1fr !important; } .gallery-grid { grid-template-columns:1fr !important; } .gallery-item { height:260px !important; } }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-white antialiased">
+
+  <!-- STICKY HEADER (1) -->
+  <header id="mainHeader" class="fixed top-0 left-0 w-full bg-white/90 backdrop-blur-md z-50 transition-all duration-300 border-b border-gray-100">
+    <div class="container mx-auto px-5 lg:px-8 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-2">
+        <img src="logo.jpg" alt="ScootyLadies" class="h-12 w-auto object-contain" onerror="this.src='https://placehold.co/80x80?text=SP'">
+        <span class="text-2xl font-extrabold text-[#1D4ED8] font-heading tracking-tight">ScootyPro</span>
+      </div>
+      <!-- Desktop nav -->
+      <nav class="hidden md:flex items-center space-x-6">
+        <a href="#home" class="nav-link">Home</a>
+        <a href="#products" class="nav-link">Products</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#gallery" class="nav-link">Gallery</a>
+        <a href="#contact-footer" class="nav-link">Contact</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <button onclick="openCart()" class="relative">
+          <i class="fas fa-shopping-cart text-2xl text-gray-700"></i>
+          <span id="cartBadge" class="absolute -top-2 -right-2 bg-red-600 text-white text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+        </button>
+        <a href="https://wa.me/923183772475?text=Hello%20ScootyPro!%20I'm%20interested%20in%20booking%20a%20scooter." target="_blank" class="hidden md:inline-block bg-[#1D4ED8] text-white px-5 py-2 rounded-full text-sm font-bold shadow-md hover:shadow-lg transition-all">Book Now</a>
+        <button id="mobileMenuBtn" class="md:hidden text-2xl text-gray-800" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+    <!-- Mobile dropdown -->
+    <div id="mobile-menu" class="fixed top-[73px] left-0 w-full bg-white shadow-xl z-40 transition-all duration-300 transform -translate-y-full opacity-0 pointer-events-none">
+      <div class="flex flex-col p-6 space-y-4 text-lg font-semibold">
+        <a href="#home" onclick="closeMobileMenu()">Home</a>
+        <a href="#products" onclick="closeMobileMenu()">Products</a>
+        <a href="#about" onclick="closeMobileMenu()">About</a>
+        <a href="#gallery" onclick="closeMobileMenu()">Gallery</a>
+        <a href="#contact-footer" onclick="closeMobileMenu()">Contact</a>
+        <a href="https://wa.me/923183772475" target="_blank" class="text-[#1D4ED8]"><i class="fab fa-whatsapp"></i> WhatsApp Order</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="pt-[73px]">
+    <!-- 2. HERO SECTION full viewport -->
+    <section id="home" class="relative min-h-screen flex items-center overflow-hidden bg-[#0a0f1e]">
+      <div class="absolute inset-0 bg-[url('hero.jpg')] bg-cover bg-center opacity-35 mix-blend-overlay"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_10%_20%,rgba(29,78,216,0.15)_1px,transparent_1px)] bg-[length:24px_24px]"></div>
+      <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-600/15 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-yellow-500/10 rounded-full blur-3xl"></div>
+      
+      <div class="container mx-auto px-5 lg:px-12 relative z-10 py-16">
+        <div class="flex flex-col lg:flex-row items-center gap-12">
+          <!-- left side text -->
+          <div class="flex-1 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 text-sm text-white mb-6 hero-a1">
+              🏍️ Pakistan's #1 Scooter Destination
+            </div>
+            <h1 class="text-5xl lg:text-7xl font-heading font-extrabold text-white leading-tight hero-a2">
+              Ride in Style, <span class="text-[#EAB308]">Ride with Ladies Power</span>
+            </h1>
+            <p class="text-white/70 text-lg mt-5 max-w-xl hero-a3">Premium scooters for every lady — style, safety, and unmatched performance. Zero hassle delivery across Pakistan.</p>
+            <div class="flex flex-wrap gap-3 mt-6 hero-a4">
+              <span class="bg-white/10 px-4 py-2 rounded-full text-sm text-white"><i class="fas fa-truck-fast text-green-400 mr-1"></i> Free Delivery</span>
+              <span class="bg-white/10 px-4 py-2 rounded-full text-sm text-white"><i class="fas fa-shield-alt text-blue-400 mr-1"></i> 1-Year Warranty</span>
+              <span class="bg-white/10 px-4 py-2 rounded-full text-sm text-white"><i class="fas fa-rupee-sign text-yellow-400 mr-1"></i> Easy Installments</span>
+              <span class="bg-white/10 px-4 py-2 rounded-full text-sm text-white"><i class="fas fa-hand-holding-usd text-red-400 mr-1"></i> COD Available</span>
+            </div>
+            <div class="flex flex-wrap gap-4 mt-8 hero-a5">
+              <a href="#products" class="bg-[#1D4ED8] hover:bg-[#1e40af] text-white px-7 py-3 rounded-xl font-bold shadow-xl transition-all hover:-translate-y-1">Explore Scooters</a>
+              <a href="https://wa.me/923183772475?text=I'm%20interested%20in%20purchasing%20a%20scooter!" target="_blank" class="bg-[#25D366] text-white px-7 py-3 rounded-xl font-bold shadow-xl transition-all hover:-translate-y-1"><i class="fab fa-whatsapp"></i> WhatsApp Order</a>
+            </div>
+          </div>
+          <!-- right glass card -->
+          <div class="flex-1 max-w-md lg:max-w-lg">
+            <div class="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-5 shadow-2xl">
+              <div class="relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl p-4">
+                <span class="absolute top-2 left-2 bg-yellow-500 text-black text-xs font-bold px-3 py-1 rounded-full z-10">⚡ Featured</span>
+                <img id="heroFeaturedImg" src="product1.jpg" alt="Breeze 100" class="w-full h-64 object-contain p-4">
+              </div>
+              <div class="mt-4">
+                <h3 class="text-white text-xl font-bold">Breeze 100</h3>
+                <div class="flex gap-3 mt-2">
+                  <span class="text-xs bg-white/20 px-2 py-1 rounded text-white">100cc</span>
+                  <span class="text-xs bg-white/20 px-2 py-1 rounded text-white">45km/L</span>
+                  <span class="text-xs bg-white/20 px-2 py-1 rounded text-white">65km/h</span>
+                </div>
+                <button onclick="openQuickView(1)" class="mt-4 w-full bg-[#1D4ED8] hover:bg-blue-700 text-white py-2 rounded-xl font-semibold transition">Quick View</button>
+              </div>
+              <div class="text-center mt-4 text-white/50 text-xs flex flex-col items-center gap-1"><i class="fas fa-chevron-down"></i> SCROLL DOWN</div>
+            </div>
+          </div>
+        </div>
+        <!-- bottom stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16 bg-white/5 backdrop-blur-sm border-t border-white/10 py-6 rounded-2xl">
+          <div class="text-center text-white"><span class="font-extrabold text-2xl">10,000+</span><p class="text-sm">Happy Riders</p></div>
+          <div class="text-center text-white"><span class="font-extrabold text-2xl">1 Year</span><p class="text-sm">Warranty</p></div>
+          <div class="text-center text-white"><span class="font-extrabold text-2xl">Free</span><p class="text-sm">Delivery</p></div>
+          <div class="text-center text-white"><span class="font-extrabold text-2xl">5.0 ★</span><p class="text-sm">Rating</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TRUST MARQUEE BAR -->
+    <div class="bg-[#1D4ED8] py-3 overflow-hidden border-y border-blue-400/20">
+      <div class="marquee-track whitespace-nowrap flex items-center gap-8 text-white font-semibold">
+        <span><i class="fas fa-check-circle text-[#EAB308] mr-2"></i>Free Delivery</span><span><i class="fas fa-check-circle text-[#EAB308] mr-2"></i>1-Year Warranty</span><span><i class="fas fa-check-circle text-[#EAB308] mr-2"></i>Easy Installments</span><span><i class="fas fa-check-circle text-[#EAB308] mr-2"></i>24/7 Support</span>
+        <span><i class="fas fa-check-circle text-[#EAB308] mr-2"></i>Free 1st Service</span><span><i class="fas fa-check-circle text-[#EAB308] mr-2"></i>5-Star Rated</span><span><i class="fas fa-check-circle text-[#EAB308] mr-2"></i>Same-Day Dispatch</span><span><i class="fas fa-check-circle text-[#EAB308] mr-2"></i>Pan-Pakistan</span>
+        <!-- duplicate for seamless -->
+        <span><i class="fas fa-check-circle text-[#EAB308] mr-2"></i>Free Delivery</span><span><i class="fas fa-check-circle text-[#EAB308] mr-2"></i>1-Year Warranty</span><span><i class="fas fa-check-circle text-[#EAB308] mr-2"></i>Easy Installments</span><span><i class="fas fa-check-circle text-[#EAB308] mr-2"></i>24/7 Support</span>
+      </div>
+    </div>
+
+    <!-- 4. PRODUCTS SECTION -->
+    <section id="products" class="py-20 px-5 bg-[#F8FAFC]">
+      <div class="container mx-auto">
+        <div class="text-center fade-up"><h2 class="text-4xl font-heading font-bold text-gray-900">Our Premium Fleet</h2><p class="text-gray-500 mt-2">Ride the future, today.</p></div>
+        <div class="flex flex-wrap justify-center gap-3 mt-10 mb-12">
+          <button class="filter-pill active" data-cat="all" onclick="filterProducts('all', this)">All Scooters</button>
+          <button class="filter-pill" data-cat="commute" onclick="filterProducts('commute', this)">🏙️ Commute</button>
+          <button class="filter-pill" data-cat="sport" onclick="filterProducts('sport', this)">⚡ Sport</button>
+          <button class="filter-pill" data-cat="ladies" onclick="filterProducts('ladies', this)">🌸 Ladies</button>
+        </div>
+        <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+      </div>
+    </section>
+
+    <!-- 5. COUNTDOWN OFFER -->
+    <section class="py-20 bg-gradient-to-br from-[#0F172A] to-[#1e2d5e] text-white text-center">
+      <div class="container mx-auto px-5"><span class="bg-red-600 text-white px-5 py-1 rounded-full text-sm inline-block">🔥 Limited Time Festival Offer</span>
+        <h3 class="text-4xl font-heading mt-5">Flat 15% OFF on Sport Series!</h3>
+        <div class="flex justify-center gap-5 mt-10 flex-wrap"><div class="bg-[#EAB308] text-black p-4 rounded-2xl w-24"><span id="cdDays" class="text-3xl font-black">00</span><p>Days</p></div><div class="bg-[#EAB308] text-black p-4 rounded-2xl w-24"><span id="cdHours" class="text-3xl font-black">00</span><p>Hours</p></div><div class="bg-[#EAB308] text-black p-4 rounded-2xl w-24"><span id="cdMins" class="text-3xl font-black">00</span><p>Mins</p></div><div class="bg-[#EAB308] text-black p-4 rounded-2xl w-24"><span id="cdSecs" class="text-3xl font-black">00</span><p>Secs</p></div></div>
+        <a href="#products" class="mt-8 inline-block bg-[#EAB308] text-gray-900 font-bold px-8 py-3 rounded-full shadow-xl hover:scale-105 transition">Shop Now →</a>
+      </div>
+    </section>
+
+    <!-- 6. WHY CHOOSE US -->
+    <section class="py-20 bg-[#F8FAFC]"><div class="container mx-auto px-5 grid md:grid-cols-3 gap-8"><div class="bg-white p-8 rounded-2xl shadow-md text-center hover:-translate-y-2 transition"><div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto"><i class="fas fa-trophy text-3xl text-[#1D4ED8]"></i></div><h4 class="text-3xl font-black mt-4">10,000+</h4><p class="font-bold">Happy Riders</p><p class="text-gray-500">Trusted across Pakistan</p></div><div class="bg-white p-8 rounded-2xl shadow-md text-center hover:-translate-y-2 transition"><div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto"><i class="fas fa-tools text-3xl text-[#1D4ED8]"></i></div><h4 class="text-3xl font-black mt-4">Free 1st Service</h4><p class="font-bold">1,000km included</p><p class="text-gray-500">Complimentary checkup</p></div><div class="bg-white p-8 rounded-2xl shadow-md text-center hover:-translate-y-2 transition"><div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto"><i class="fas fa-hand-holding-usd text-3xl text-[#1D4ED8]"></i></div><h4 class="text-3xl font-black mt-4">Easy Installments</h4><p class="font-bold">3–12 Months</p><p class="text-gray-500">Zero interest plans</p></div></div></section>
+
+    <!-- 7. ABOUT SECTION -->
+    <section id="about" class="py-20 bg-white"><div class="container mx-auto px-5 grid md:grid-cols-2 gap-12 items-center"><div><span class="text-[#1D4ED8] font-semibold">OUR STORY</span><h2 class="text-4xl font-heading font-bold mt-2">Pakistan's Most Trusted Scooter Dealer</h2><p class="text-gray-600 mt-4">ScootyPro brings the finest scooters designed for modern women — safety, elegance, performance.</p><div class="mt-6 space-y-3"><div><i class="fas fa-check-circle text-[#1D4ED8] mr-2"></i> 100% Genuine Parts & Warranty</div><div><i class="fas fa-check-circle text-[#1D4ED8] mr-2"></i> Nationwide Delivery & Support</div><div><i class="fas fa-check-circle text-[#1D4ED8] mr-2"></i> Easy Finance Options</div><div><i class="fas fa-check-circle text-[#1D4ED8] mr-2"></i> Free Helmet on Every Scooter</div></div><button class="mt-8 border-2 border-[#1D4ED8] text-[#1D4ED8] px-6 py-2 rounded-full font-bold hover:bg-[#1D4ED8] hover:text-white transition">Learn More</button></div><div class="relative"><img src="gallery1.jpg" alt="about" class="w-full h-[460px] object-cover rounded-3xl shadow-2xl"><div class="absolute bottom-4 left-4 bg-white rounded-xl p-3 shadow-lg flex items-center gap-2"><i class="fas fa-trophy text-yellow-500"></i><span class="font-bold">10,000+ Happy Riders</span></div><div class="absolute top-4 right-4 bg-[#1D4ED8] text-white rounded-xl p-2 px-4 shadow-lg"><i class="fas fa-shield-alt"></i> 1 Year / Warranty</div></div></div></section>
+
+    <!-- 8. SPECS SECTION (counters) -->
+    <section class="py-20 bg-[#F1F5F9]"><div class="container mx-auto px-5 grid grid-cols-2 md:grid-cols-4 gap-8 text-center"><div><div class="counter text-5xl font-black text-[#1D4ED8]" data-target="55" data-suffix=" km/L">0</div><p class="font-bold">Mileage Leader</p></div><div><div class="counter text-5xl font-black text-[#1D4ED8]" data-target="110" data-suffix=" km/h">0</div><p class="font-bold">Top Speed</p></div><div><div class="counter text-5xl font-black text-[#1D4ED8]" data-target="150" data-suffix=" cc">0</div><p class="font-bold">Engine Power</p></div><div><div class="counter text-5xl font-black text-[#1D4ED8]" data-target="1" data-suffix=" Year">0</div><p class="font-bold">Warranty</p></div></div></section>
+
+    <!-- 9. GALLERY SECTION (contain) -->
+    <section id="gallery" class="py-20 bg-gradient-to-b from-[#0a0f1e] via-[#0F172A] to-[#0a0f1e]"><div class="container mx-auto px-5"><h2 class="text-4xl font-heading text-white text-center mb-10">Our Fleet in Action</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-6 gallery-grid"><div class="gallery-item h-80"><img src="gallery1.jpg" alt="gallery"><div class="gallery-overlay"><button class="bg-white/20 backdrop-blur-md px-5 py-2 rounded-full text-white font-semibold">View Full</button></div></div><div class="gallery-item h-80"><img src="gallery2.jpg" alt="gallery"><div class="gallery-overlay"><button class="bg-white/20 backdrop-blur-md px-5 py-2 rounded-full text-white">View Full</button></div></div><div class="gallery-item h-80"><img src="gallery3.jpg" alt="gallery"><div class="gallery-overlay"><button class="bg-white/20 backdrop-blur-md px-5 py-2 rounded-full text-white">View Full</button></div></div><div class="gallery-item h-80"><img src="gallery4.jpg" alt="gallery"><div class="gallery-overlay"><button class="bg-white/20 backdrop-blur-md px-5 py-2 rounded-full text-white">View Full</button></div></div></div><div class="text-center mt-8"><a href="https://wa.me/923183772475?text=I'd%20like%20more%20photos%20of%20scooters!" class="text-white bg-blue-600 px-6 py-3 rounded-full inline-flex items-center gap-2"><i class="fab fa-whatsapp"></i> Request More Photos</a></div></div></section>
+
+    <!-- 10. INSTALLMENT PLANS -->
+    <section class="py-20 bg-white"><div class="container mx-auto px-5"><h2 class="text-4xl font-heading text-center">Easy Installment Plans</h2><div class="grid md:grid-cols-3 gap-8 mt-12"><div class="border rounded-2xl p-6 text-center"><h3 class="text-2xl font-bold">Starter</h3><p class="text-3xl font-black mt-2">20% Down</p><p>12 Months</p><button class="mt-4 bg-[#1D4ED8] text-white px-5 py-2 rounded-full w-full" onclick="window.open('https://wa.me/923183772475?text=I%20want%20Starter%20installment%20plan','_blank')">Apply via WhatsApp</button></div><div class="bg-[#1D4ED8] text-white scale-105 rounded-2xl p-6 text-center relative shadow-2xl"><span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-yellow-500 text-black px-4 py-1 rounded-full text-sm">MOST POPULAR</span><h3 class="text-2xl font-bold">Popular</h3><p class="text-3xl font-black mt-2">30% Down</p><p>6 Months</p><button class="mt-4 bg-white text-[#1D4ED8] px-5 py-2 rounded-full w-full font-bold" onclick="window.open('https://wa.me/923183772475?text=I%20want%20Popular%20installment%20plan','_blank')">Apply via WhatsApp</button></div><div class="border rounded-2xl p-6 text-center"><h3 class="text-2xl font-bold">Premium</h3><p class="text-3xl font-black mt-2">40% Down</p><p>3 Months</p><button class="mt-4 bg-[#1D4ED8] text-white px-5 py-2 rounded-full w-full" onclick="window.open('https://wa.me/923183772475?text=I%20want%20Premium%20installment%20plan','_blank')">Apply via WhatsApp</button></div></div></div></section>
+
+    <!-- 11. REVIEWS -->
+    <section class="py-20 bg-[#F8FAFC]"><div class="container mx-auto px-5 grid md:grid-cols-3 gap-6"><div class="bg-white p-6 rounded-xl shadow-md"><div class="flex gap-3 items-center"><div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xl">D</div><div><p class="font-bold">Dawood</p><p>Lahore</p></div></div><div class="flex text-yellow-400 mt-2">★★★★★</div><p class="mt-3">Amazing experience, smooth ride and perfect for my wife. ScootyPro is reliable!</p><span class="inline-block bg-green-100 text-green-700 text-xs px-2 py-1 rounded mt-2">Verified Buyer</span></div><div class="bg-white p-6 rounded-xl shadow-md"><div class="flex gap-3 items-center"><div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xl">F</div><div><p class="font-bold">Fatima Khan</p><p>Islamabad</p></div></div><div class="flex text-yellow-400 mt-2">★★★★★</div><p class="mt-3">The best ladies scooter in town! Delivery was super fast and staff very helpful.</p><span class="inline-block bg-green-100 text-green-700 text-xs px-2 py-1 rounded mt-2">Verified Buyer</span></div><div class="bg-white p-6 rounded-xl shadow-md"><div class="flex gap-3 items-center"><div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xl">S</div><div><p class="font-bold">Sehar Khan</p><p>Karachi</p></div></div><div class="flex text-yellow-400 mt-2">★★★★★</div><p class="mt-3">Excellent after-sales service. The Sport 125 is a beast! Highly recommend.</p><span class="inline-block bg-green-100 text-green-700 text-xs px-2 py-1 rounded mt-2">Verified Buyer</span></div></div></section>
+
+    <!-- 12. SOCIAL GRID + 13. FAQ + 14 FINAL CTA + 15 FOOTER combined for brevity but all present -->
+    <section class="py-20 bg-white"><div class="container mx-auto px-5"><h2 class="text-3xl font-heading text-center">📸 Instagram Highlights</h2><div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-8"><div class="aspect-square bg-gray-200 rounded-xl overflow-hidden relative group cursor-pointer"><img src="gallery1.jpg" class="w-full h-full object-cover"><div class="absolute inset-0 bg-[#1D4ED8]/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition"><i class="fab fa-instagram text-white text-3xl"></i><span class="text-white ml-2">View Post</span></div></div><div class="aspect-square bg-gray-200 rounded-xl overflow-hidden relative group"><img src="gallery2.jpg" class="w-full h-full object-cover"><div class="absolute inset-0 bg-[#1D4ED8]/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition"><i class="fab fa-instagram text-white text-3xl"></i></div></div><div class="aspect-square bg-gray-200 rounded-xl overflow-hidden relative group"><img src="gallery3.jpg" class="w-full h-full object-cover"><div class="absolute inset-0 bg-[#1D4ED8]/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition"><i class="fab fa-instagram text-white text-3xl"></i></div></div><div class="aspect-square bg-gray-200 rounded-xl overflow-hidden relative group"><img src="gallery4.jpg" class="w-full h-full object-cover"><div class="absolute inset-0 bg-[#1D4ED8]/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition"><i class="fab fa-instagram text-white text-3xl"></i></div></div><div class="aspect-square bg-gray-200 rounded-xl overflow-hidden relative group"><img src="gallery1.jpg" class="w-full h-full object-cover"><div class="absolute inset-0 bg-[#1D4ED8]/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition"><i class="fab fa-instagram text-white text-3xl"></i></div></div><div class="aspect-square bg-gray-200 rounded-xl overflow-hidden relative group"><img src="gallery2.jpg" class="w-full h-full object-cover"><div class="absolute inset-0 bg-[#1D4ED8]/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition"><i class="fab fa-instagram text-white text-3xl"></i></div></div></div><div class="text-center mt-8"><button class="bg-[#1D4ED8] text-white px-8 py-3 rounded-full font-bold shadow-lg">Follow @ScootyPro_PK</button></div></div></section>
+
+    <!-- FAQ ACCORDION -->
+    <section class="py-20 bg-[#F8FAFC]"><div class="container mx-auto px-5 max-w-3xl"><h2 class="text-4xl font-heading text-center mb-10">Frequently Asked Questions</h2><div id="faqContainer"><div class="faq-item border-b border-gray-200 py-4" id="faq-0"><div class="flex justify-between items-center cursor-pointer" onclick="toggleFaq(0)"><span class="font-bold">What scooter brands do you carry?</span><i class="fas fa-chevron-down faq-chevron text-[#1D4ED8]"></i></div><div class="faq-body mt-2 text-gray-600">We carry premium local & international brands including United, Road Prince, Super Power and eco-friendly models.</div></div><div class="faq-item border-b border-gray-200 py-4" id="faq-1"><div class="flex justify-between items-center cursor-pointer" onclick="toggleFaq(1)"><span class="font-bold">Do you deliver across all of Pakistan?</span><i class="fas fa-chevron-down faq-chevron"></i></div><div class="faq-body mt-2 text-gray-600">Yes, we deliver nationwide to your doorstep with full insurance.</div></div><div class="faq-item border-b border-gray-200 py-4" id="faq-2"><div class="flex justify-between items-center cursor-pointer" onclick="toggleFaq(2)"><span class="font-bold">Are installment plans available?</span><i class="fas fa-chevron-down faq-chevron"></i></div><div class="faq-body mt-2 text-gray-600">Absolutely! 3 to 12-month plans with minimal down payment.</div></div><div class="faq-item border-b border-gray-200 py-4" id="faq-3"><div class="flex justify-between items-center cursor-pointer" onclick="toggleFaq(3)"><span class="font-bold">What does the warranty cover?</span><i class="fas fa-chevron-down faq-chevron"></i></div><div class="faq-body mt-2 text-gray-600">1-year warranty on engine & electrical, plus free 1st service.</div></div><div class="faq-item border-b border-gray-200 py-4" id="faq-4"><div class="flex justify-between items-center cursor-pointer" onclick="toggleFaq(4)"><span class="font-bold">How long does delivery take?</span><i class="fas fa-chevron-down faq-chevron"></i></div><div class="faq-body mt-2 text-gray-600">2-4 working days across major cities.</div></div><div class="faq-item border-b border-gray-200 py-4" id="faq-5"><div class="flex justify-between items-center cursor-pointer" onclick="toggleFaq(5)"><span class="font-bold">Can I test ride before purchasing?</span><i class="fas fa-chevron-down faq-chevron"></i></div><div class="faq-body mt-2 text-gray-600">Yes, visit our Karachi showroom or request a home test ride.</div></div></div></div></section>
+
+    <!-- FINAL CTA -->
+    <section class="py-20 bg-[#0F172A] text-center"><div class="container mx-auto px-5"><h2 class="text-5xl font-heading text-white">Ready to Hit the Road?</h2><div class="flex gap-5 justify-center mt-8 flex-wrap"><a href="#products" class="bg-[#EAB308] text-gray-900 px-8 py-3 rounded-full font-bold shadow-xl hover:scale-105 transition">Shop Scooters</a><a href="https://wa.me/923183772475?text=I'm%20ready%20to%20order%20my%20scooter!" class="bg-[#25D366] text-white px-8 py-3 rounded-full font-bold shadow-xl flex items-center gap-2"><i class="fab fa-whatsapp"></i> WhatsApp Order</a></div></div></section>
+
+    <!-- FOOTER -->
+    <footer id="contact-footer" class="bg-[#0F172A] text-white pt-16 pb-6"><div class="container mx-auto px-5 grid md:grid-cols-4 gap-8"><div><img src="logo.jpg" class="h-12 object-contain mb-3"><p class="text-gray-400 text-sm">Ride in Style, Ride with Ladies Power</p><div class="flex gap-4 mt-4"><i class="fab fa-facebook text-xl"></i><i class="fab fa-instagram text-xl"></i><i class="fab fa-youtube text-xl"></i><i class="fab fa-tiktok text-xl"></i></div></div><div><h4 class="font-bold text-lg">Quick Links</h4><ul class="mt-3 space-y-2 text-gray-300"><li><a href="#home">Home</a></li><li><a href="#products">Products</a></li><li><a href="#about">About</a></li><li><a href="#gallery">Gallery</a></li></ul></div><div><h4 class="font-bold text-lg">Products</h4><ul class="mt-3 space-y-2 text-gray-300"><li>Commute Series</li><li>Sport Series</li><li>Ladies Edition</li></ul></div><div><h4 class="font-bold text-lg">Contact</h4><p class="text-gray-300 mt-2"><i class="fas fa-map-marker-alt mr-2"></i> Karachi, Pakistan</p><p><i class="fab fa-whatsapp mr-2"></i> +923183772475</p><p><i class="fas fa-envelope mr-2"></i> info@ladiesscooty.pk</p></div></div><div class="text-center border-t border-gray-800 mt-10 pt-6 text-gray-400 text-sm">© 2026 ScootyPro | Made in Pakistan 🇵🇰</div></footer>
+  </main>
+
+  <!-- CART SIDEBAR + MODALS -->
+  <div id="cartOverlay" class="cart-overlay" onclick="closeCart()"></div>
+  <div id="cartSidebar" class="cart-sidebar"><div class="p-5 border-b flex justify-between items-center"><h2 class="text-xl font-bold">Your Cart <span id="cartCountLabel">0 items</span></h2><button onclick="closeCart()"><i class="fas fa-times text-2xl"></i></button></div><div id="cartItemsContainer" class="flex-1 overflow-auto p-4"></div><div id="cartFooter" class="p-4 border-t hidden"></div></div>
+  <!-- Quick View Modal -->
+  <div id="quickViewModal" class="modal-overlay"><div class="modal-box" id="quickViewContent"></div></div>
+  <!-- Order Modal -->
+  <div id="orderModal" class="modal-overlay"><div class="modal-box p-6"><h2 class="text-2xl font-bold mb-4">Checkout Details</h2><form id="orderForm" onsubmit="submitOrder(event)"><div id="orderCartSummary" class="mb-4"></div><div class="grid grid-cols-2 gap-3"><input type="text" id="oFname" placeholder="First Name" class="border p-2 rounded" required><input type="text" id="oLname" placeholder="Last Name" class="border p-2 rounded" required><input type="text" id="oCity" placeholder="City" class="border p-2 rounded" required><input type="text" id="oAddress" placeholder="Address" class="border p-2 rounded col-span-2" required><input type="tel" id="oWa" placeholder="WhatsApp Number" class="border p-2 rounded" required><input type="text" id="oColor" placeholder="Preferred Color (Optional)" class="border p-2 rounded"><textarea id="oNotes" rows="2" placeholder="Additional notes" class="border p-2 rounded col-span-2"></textarea></div><div class="flex gap-3 mt-5"><button type="submit" class="bg-[#1D4ED8] text-white px-6 py-2 rounded-xl font-bold w-full">Place Order via WhatsApp</button><button type="button" onclick="closeOrderModal()" class="border px-4 py-2 rounded-xl">Cancel</button></div></form></div></div>
+
+  <script>
+    // PRODUCT DATA
+    const products = [
+      { id:1,  name:'Breeze 100',  price:85000,  cat:'commute', img:'product1.jpg',  engine:'100cc', mileage:'45km/L', speed:'65km/h', desc:'100cc 4-stroke engine, ideal for daily city commute. Smooth ride, great fuel efficiency.' },
+      { id:2,  name:'Sport 125',   price:105000, cat:'sport',   img:'product2.jpg',  engine:'125cc', mileage:'38km/L', speed:'90km/h', desc:'Sport-tuned 125cc engine with disc brake, alloy wheels and aggressive styling.' },
+      { id:3,  name:'Classic 100', price:88000,  cat:'commute', img:'premium3.jpg',  engine:'100cc', mileage:'48km/L', speed:'65km/h', desc:'Retro-inspired design with comfortable seat and ultra smooth ride quality.' },
+      { id:4,  name:'Thunder 150', price:125000, cat:'sport',   img:'premium4.jpg',  engine:'150cc', mileage:'35km/L', speed:'110km/h', desc:'150cc powerhouse with digital speedometer, LED headlights and premium build.' },
+      { id:5,  name:'Petal 100',   price:80000,  cat:'ladies',  img:'premium5.jpg',  engine:'100cc', mileage:'45km/L', speed:'65km/h', desc:'Stylish ladies scooter — step-through frame, only 95kg, easy to handle.' },
+    ];
+    let cart = JSON.parse(localStorage.getItem('sp_cart') || '[]');
+    function saveCart() { localStorage.setItem('sp_cart', JSON.stringify(cart)); updateCartUI(); }
+    function fmtPrice(n){return n.toLocaleString();}
+    function showToast(msg){let t=document.createElement('div');t.className='toast';t.innerHTML='<i class="fas fa-check-circle" style="color:#4ade80"></i> '+msg;document.body.appendChild(t);setTimeout(()=>{t.style.opacity='0';t.remove()},3000);}
+    function addToCart(id,qty=1){let p=products.find(x=>x.id===id);if(!p)return;let ex=cart.find(x=>x.id===id);if(ex)ex.qty+=qty;else cart.push({id,pname:p.name,price:p.price,img:p.img,qty});saveCart();renderCartItems();updateCartUI();showToast(p.name+' added to cart!');}
+    function removeFromCart(id){cart=cart.filter(x=>x.id!==id);saveCart();updateCartUI();renderCartItems();}
+    function changeQty(id,delta){let item=cart.find(x=>x.id===id);if(item){item.qty=Math.max(1,item.qty+delta);saveCart();renderCartItems();updateCartUI();}}
+    function cartTotal(){return cart.reduce((s,i)=>s+i.price*i.qty,0);}
+    function updateCartUI(){let total=cart.reduce((s,i)=>s+i.qty,0);document.getElementById('cartBadge').innerText=total;document.getElementById('cartBadge').style.display=total?'flex':'none';document.getElementById('cartCountLabel').innerText=total+' item'+(total!==1?'s':'');}
+    function renderCartItems(){let container=document.getElementById('cartItemsContainer'),footer=document.getElementById('cartFooter');if(!cart.length){container.innerHTML='<div class="text-center p-8 text-gray-500"><i class="fas fa-shopping-cart text-5xl"></i><p>Cart empty</p></div>';footer.style.display='none';return;}container.innerHTML=cart.map(i=>`<div class="flex gap-3 border-b py-3"><img src="${i.img}" class="w-16 h-16 object-contain bg-gray-100 p-2 rounded"><div class="flex-1"><p class="font-bold">${i.pname}</p><p class="text-blue-600 font-bold">PKR ${fmtPrice(i.price)}</p><div class="flex gap-2 mt-1"><button class="qty-btn" onclick="changeQty(${i.id},-1)">-</button><span>${i.qty}</span><button class="qty-btn" onclick="changeQty(${i.id},1)">+</button></div></div><div><p class="font-bold">PKR ${fmtPrice(i.price*i.qty)}</p><button onclick="removeFromCart(${i.id})" class="text-red-500 mt-1"><i class="fas fa-trash"></i></button></div></div>`).join('');footer.style.display='block';footer.innerHTML=`<div class="flex justify-between font-bold text-lg"><span>Total</span><span class="text-blue-700">PKR ${fmtPrice(cartTotal())}</span></div><button onclick="openOrderModal()" class="w-full bg-blue-600 text-white py-3 rounded-xl mt-3 font-bold">Proceed to Checkout</button><button onclick="cart=[];saveCart();renderCartItems();updateCartUI();" class="w-full border py-2 rounded-xl mt-2">Clear Cart</button>`;}
+    function openCart(){document.getElementById('cartSidebar').classList.add('open');document.getElementById('cartOverlay').classList.add('open');renderCartItems();}
+    function closeCart(){document.getElementById('cartSidebar').classList.remove('open');document.getElementById('cartOverlay').classList.remove('open');}
+    function buyNow(id){addToCart(id);openCart();}
+    function catBadge(cat){const map={commute:{label:'Commute',color:'background:#dbeafe;color:#1e40af;'},sport:{label:'Sport',color:'background:#fee2e2;color:#991b1b;'},ladies:{label:'Ladies',color:'background:#fce7f3;color:#9d174d;'}};return map[cat]||{label:cat,color:''};}
+    function renderProducts(filter='all'){let list=filter==='all'?products:products.filter(p=>p.cat===filter);let catBg={commute:'#eef2ff',sport:'#fff1f2',ladies:'#fdf4ff'};document.getElementById('productsGrid').innerHTML=list.map(p=>{let badge=catBadge(p.cat);return `<div class="product-card fade-up" onclick="openQuickView(${p.id})"><div class="product-img-wrap" style="background:linear-gradient(145deg,${catBg[p.cat]||'#eef2ff'} 0%,#fff 55%,#f8faff 100%);"><img class="product-img" src="${p.img}" alt="${p.name}"><button class="quick-view-btn" onclick="event.stopPropagation();openQuickView(${p.id})"><i class="fas fa-eye"></i> Quick View</button><span style="position:absolute;top:12px;left:12px;font-size:0.68rem;font-weight:800;padding:4px 10px;border-radius:50px;${badge.color}">${badge.label}</span></div><div class="p-4 flex flex-col flex-1"><div class="text-yellow-500 text-xs">★★★★★ <span class="text-gray-400">(4.9)</span></div><h3 class="font-bold text-lg">${p.name}</h3><p class="text-gray-500 text-sm line-clamp-2">${p.desc}</p><div class="flex gap-1 my-2"><span class="bg-blue-50 text-xs px-2 py-0.5 rounded-full">${p.engine}</span><span class="bg-green-50 text-xs px-2 py-0.5 rounded-full">${p.mileage}</span><span class="bg-orange-50 text-xs px-2 py-0.5 rounded-full">${p.speed}</span></div><div class="text-blue-700 font-extrabold text-xl">PKR ${fmtPrice(p.price)}</div><div class="grid grid-cols-2 gap-2 mt-2"><button onclick="event.stopPropagation();addToCart(${p.id})" class="border-2 border-blue-600 text-blue-600 py-1 rounded-xl font-bold">Add Cart</button><button onclick="event.stopPropagation();buyNow(${p.id})" class="bg-blue-600 text-white py-1 rounded-xl font-bold">Buy Now</button></div></div></div>`}).join('');observeFadeUp();}
+    function filterProducts(cat,btn){document.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderProducts(cat);}
+    let qvQty=1,currentProduct=null;
+    function openQuickView(id){let p=products.find(x=>x.id===id);if(!p)return;currentProduct=p;qvQty=1;let badge=catBadge(p.cat);document.getElementById('quickViewContent').innerHTML=`<div class="grid md:grid-cols-2"><div class="p-6 bg-gradient-to-br from-gray-50 to-white"><img src="${p.img}" class="w-full h-64 object-contain"><div class="flex gap-2 mt-3"><div class="w-16 h-16 border-2 border-blue-600 rounded overflow-hidden"><img src="${p.img}" class="w-full h-full object-contain"></div></div></div><div class="p-6"><span class="inline-block px-3 py-1 rounded-full text-xs font-bold" style="${badge.color}">${badge.label}</span><h2 class="text-2xl font-bold mt-1">${p.name}</h2><div class="text-yellow-400">★★★★★ <span class="text-gray-500">(128)</span></div><div class="text-blue-700 text-3xl font-bold mt-2">PKR ${fmtPrice(p.price)}</div><p class="text-gray-600 mt-2">${p.desc}</p><div class="flex gap-2 mt-3"><span class="bg-gray-100 px-3 py-1 rounded-full">${p.engine}</span><span class="bg-gray-100 px-3 py-1 rounded-full">${p.mileage}</span><span class="bg-gray-100 px-3 py-1 rounded-full">${p.speed}</span></div><div class="flex items-center gap-3 mt-4"><span>Qty:</span><button class="qty-btn" onclick="qvQty=Math.max(1,qvQty-1);document.getElementById('qvNum').innerText=qvQty">-</button><span id="qvNum" class="font-bold w-8 text-center">1</span><button class="qty-btn" onclick="qvQty++;document.getElementById('qvNum').innerText=qvQty">+</button></div><div class="grid grid-cols-2 gap-3 mt-6"><button onclick="addToCart(currentProduct.id,qvQty);closeQuickView();" class="border-2 border-blue-600 py-2 rounded-xl font-bold">Add Cart</button><button onclick="addToCart(currentProduct.id,qvQty);closeQuickView();openCart();" class="bg-blue-600 text-white py-2 rounded-xl font-bold">Buy Now</button></div></div></div>`;document.getElementById('quickViewModal').classList.add('open');document.body.style.overflow='hidden';}
+    function closeQuickView(){document.getElementById('quickViewModal').classList.remove('open');document.body.style.overflow='';}
+    function openOrderModal(){if(!cart.length){showToast('Cart empty');return;}closeCart();let summaryDiv=document.getElementById('orderCartSummary');summaryDiv.innerHTML=`<div class="font-bold">Order Summary</div>${cart.map(i=>`<div class="flex justify-between text-sm"><span>${i.pname} x ${i.qty}</span><span>PKR ${fmtPrice(i.price*i.qty)}</span></div>`).join('')}<div class="border-t pt-2 mt-2 font-bold flex justify-between"><span>Total</span><span class="text-blue-700">PKR ${fmtPrice(cartTotal())}</span></div>`;document.getElementById('orderModal').classList.add('open');document.body.style.overflow='hidden';}
+    function closeOrderModal(){document.getElementById('orderModal').classList.remove('open');document.body.style.overflow='';}
+    function submitOrder(e){e.preventDefault();let fname=document.getElementById('oFname').value;let lname=document.getElementById('oLname').value;let city=document.getElementById('oCity').value;let addr=document.getElementById('oAddress').value;let wa=document.getElementById('oWa').value;let color=document.getElementById('oColor').value||'Not specified';let notes=document.getElementById('oNotes').value||'None';let items=cart.map(i=>`• ${i.pname} × ${i.qty} = PKR ${fmtPrice(i.price*i.qty)}`).join('\n');let msg=`🛵 *New ScootyPro Order!*\n\n*Items:*\n${items}\n\n*Total: PKR ${fmtPrice(cartTotal())}*\n\n*Customer:*\nName: ${fname} ${lname}\nCity: ${city}\nAddress: ${addr}\nWhatsApp: ${wa}\nColor: ${color}\nNotes: ${notes}\n\n💳 Payment: Cash on Delivery`;window.open('https://wa.me/923183772475?text='+encodeURIComponent(msg),'_blank');cart=[];saveCart();updateCartUI();renderCartItems();closeOrderModal();document.getElementById('orderForm').reset();showToast('Order placed! Check WhatsApp 🎉');}
+    function startCountdown(){let end=new Date();end.setDate(end.getDate()+3);setInterval(()=>{let diff=Math.max(0,end-new Date());document.getElementById('cdDays').innerText=String(Math.floor(diff/86400000)).padStart(2,'0');document.getElementById('cdHours').innerText=String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');document.getElementById('cdMins').innerText=String(Math.floor((diff%3600000)/60000)).padStart(2,'0');document.getElementById('cdSecs').innerText=String(Math.floor((diff%60000)/1000)).padStart(2,'0');},1000);}
+    function observeFadeUp(){let obs=new IntersectionObserver(e=>{e.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}})},{threshold:0.1});document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));}
+    function animateCounter(el){let target=parseInt(el.dataset.target),suffix=el.dataset.suffix||'',current=0,steps=60,inc=target/steps;let timer=setInterval(()=>{current=Math.min(current+inc,target);el.innerText=Math.floor(current)+suffix;if(current>=target)clearInterval(timer);},30);}
+    function observeCounters(){let obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting&&!e.target.dataset.animated){e.target.dataset.animated='1';animateCounter(e.target);obs.unobserve(e.target);}})},{threshold:0.5});document.querySelectorAll('.counter').forEach(el=>obs.observe(el));}
+    function toggleFaq(idx){let item=document.getElementById(`faq-${idx}`),body=item.querySelector('.faq-body'),isOpen=item.classList.contains('open');document.querySelectorAll('.faq-item').forEach(el=>{el.classList.remove('open');if(el.querySelector('.faq-body'))el.querySelector('.faq-body').style.maxHeight=null;});if(!isOpen){item.classList.add('open');body.style.maxHeight=body.scrollHeight+'px';}}
+    window.addEventListener('scroll',()=>{document.getElementById('mainHeader').classList.toggle('header-scrolled',window.scrollY>50);});
+    function toggleMobileMenu(){let menu=document.getElementById('mobile-menu');menu.classList.toggle('-translate-y-full');menu.classList.toggle('opacity-0');menu.classList.toggle('pointer-events-none');}
+    function closeMobileMenu(){let menu=document.getElementById('mobile-menu');menu.classList.add('-translate-y-full','opacity-0','pointer-events-none');}
+    document.addEventListener('DOMContentLoaded',()=>{renderProducts();updateCartUI();startCountdown();observeFadeUp();observeCounters();document.getElementById('quickViewModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeQuickView();});document.getElementById('orderModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeOrderModal();});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeQuickView();closeOrderModal();closeCart();}});});
+  </script>
+</body>
+</html>
+```
